@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bashpanel</title>
+<link rel="icon" href="/bashpanel.ico">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header hidden id="top">
+  <h1><img src="/bashpanel.ico" width="32" height="32" alt=""> Bashpanel <span id="host"></span></h1>
+  <nav>
+    <button id="scan" class="edit">Scan <span id="found" hidden></span></button>
+    <button id="add" class="edit primary">＋ Add</button>
+    <button id="settings">Settings</button>
+    <button id="logout" hidden>Sign out</button>
+  </nav>
+</header>
+<div class="tools" hidden id="tools">
+  <input type="search" id="filter" placeholder="Filter by name, port or file" aria-label="Filter entries">
+  <button id="active" aria-pressed="false">Active only</button>
+</div>
+<p id="none" hidden>No matching entries.</p>
+<p id="offline" role="alert" hidden>Cannot reach Bashpanel. Reconnecting…</p>
+<main id="main"></main>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
