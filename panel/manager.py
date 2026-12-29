@@ -163,11 +163,13 @@ class Manager:
                 r["state"] = "failed" if r["exit_code"] != 0 else "stopped" if off else "on"
             return r
         if entry["kind"] == "task":
-            if alive and not run["status"]["main_ended"]:
-                r.update(state="running", since=run["meta"]["started"])
+            # A launcher can exit before the last child in its run.
+            if alive:
+                r.update(state="running", since=run["meta"]["started"], ended=None, exit_code=None)
             elif ext := self.externals(snap, entry, panel_pids):
                 r.update(state="running", external=True, pids=snap.tree(ext), since=min(map(snap.created, ext)))
             elif run:
+                r["ended"] = run["status"]["ended"] or r["ended"]
                 r["state"] = "aborted" if run["stopped"] else "failed" if r["exit_code"] != 0 else "ok"
             return r
 

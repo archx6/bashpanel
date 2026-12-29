@@ -71,7 +71,7 @@ async def linux_tray(config):
             host = f"[{host}]"
         webbrowser.open(f"http://{host}:{config.settings['port']}/")
 
-    tray = Indicator.Indicator.new("bashpanel", str(ROOT / "docs/icon.png"),
+    tray = Indicator.Indicator.new("bashpanel", str(ICON.with_name("icon.png")),
                                    Indicator.IndicatorCategory.APPLICATION_STATUS)
     menu = Gtk.Menu()
     quit_event = asyncio.Event()
@@ -118,12 +118,23 @@ async def tray():
 
 
 def main():
+    from ctypes import wintypes
+
     user32 = ctypes.windll.user32
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+    kernel.CreateMutexW.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    mutex = None
     try:
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Bashpanel.Desktop")
         url = ensure_server(Config().settings)
-        ctypes.windll.kernel32.CreateMutexW(None, False, "BashpanelDesktop")
-        if ctypes.windll.kernel32.GetLastError() == 183:
+        ctypes.set_last_error(0)
+        mutex = kernel.CreateMutexW(None, False, "BashpanelDesktop")
+        error = ctypes.get_last_error()
+        if not mutex:
+            raise ctypes.WinError(error)
+        if error == 183:  # ERROR_ALREADY_EXISTS
             if handle := user32.FindWindowW(None, TITLE):
                 user32.ShowWindow(handle, 9)
                 user32.SetForegroundWindow(handle)
@@ -135,3 +146,6 @@ def main():
         logging.exception("Window closed")
         user32.MessageBoxW(None, str(exc), TITLE, 0x10)
         sys.exit(1)
+    finally:
+        if mutex:
+            kernel.CloseHandle(mutex)

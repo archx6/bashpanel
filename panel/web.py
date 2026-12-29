@@ -99,10 +99,13 @@ class Panel:
             raise web.HTTPForbidden(reason="Network access denied")
         request["local"] = where == "local"
         request["edit"] = request["local"] or (self.auth.configured and self.config.settings["remote_edit"])
-        request["session"] = self.auth.session(request.cookies.get(self.cookie))
+        session = self.auth.session(request.cookies.get(self.cookie))
+        request["csrf"] = session["csrf"] if session else None
+        if not self.auth.configured:
+            request["csrf"] = self.csrf
         path = request.path
         if path.startswith("/api/"):
-            if self.auth.configured and not request["session"] and path not in ("/api/session", "/api/login"):
+            if request["csrf"] is None and path not in ("/api/session", "/api/login"):
                 raise web.HTTPUnauthorized(reason="Sign in to continue")
             if request.method != "GET":
                 origin = request.headers.get("Origin")
@@ -110,7 +113,7 @@ class Panel:
                     raise web.HTTPForbidden(reason="Origin mismatch")
                 if request.content_type != "application/json":
                     raise web.HTTPUnsupportedMediaType(reason="Expected JSON")
-                if path != "/api/login" and request.headers.get("X-CSRF-Token") != self.csrf:
+                if path != "/api/login" and request.headers.get("X-CSRF-Token") != request["csrf"]:
                     raise web.HTTPForbidden(reason="Reload the page and try again")
             if path.startswith("/api/edit/") and not request["edit"]:
                 raise web.HTTPForbidden(reason="Editing is restricted to this PC")
@@ -120,9 +123,8 @@ class Panel:
         return web.FileResponse(STATIC / FILES[request.path])
 
     async def get_session(self, request):
-        locked = self.auth.configured and not request["session"]
         return web.json_response({"edit": request["edit"], "local": request["local"], "extensions": EXTENSIONS,
-                                  "protected": self.auth.configured, "csrf": None if locked else self.csrf})
+                                  "protected": self.auth.configured, "csrf": request["csrf"]})
 
     async def verify(self, request, password):
         if self.auth.wait(request.remote):

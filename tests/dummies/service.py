@@ -4,7 +4,9 @@ import subprocess
 import sys
 import time
 
-if sys.argv[1] == "child":
+if sys.argv[1] == "launch":
+    subprocess.Popen([sys.executable, __file__, "child", "0", sys.argv[2]])
+elif sys.argv[1] == "child":
     depth = int(sys.argv[2])
     if depth:
         subprocess.Popen([sys.executable, __file__, "child", str(depth - 1), sys.argv[3]])
