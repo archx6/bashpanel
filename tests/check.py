@@ -149,6 +149,21 @@ def start_stop(p):
     assert p.state(i)["state"] == "stopped"
 
 
+def task_children(p):
+    """Keep a task cancellable after its launcher exits"""
+    pidfile = TMP / "task-child.pids"
+    i = p.add("Background task", "service.py", ["launch", pidfile], kind="task")
+    p.ok("POST", f"entries/{i}/start")
+    ids = pids(pidfile, 1)
+    wait("Launcher exit", lambda: p.ok("GET", f"entries/{i}/runs")[0]["exit_code"] == 0)
+    time.sleep(1.1)  # Let any status cached before the launcher exited expire.
+    state = p.state(i)
+    assert state["state"] == "running" and state["ended"] is None and state["exit_code"] is None, state
+    assert p.call("POST", f"entries/{i}/start")[0] == 409
+    p.ok("POST", f"entries/{i}/stop")
+    assert gone(ids) and p.state(i)["state"] == "aborted"
+
+
 def detached(p):
     """Detached service and stop script"""
     prt, f = PORTS.pop(), TMP / "detached.pids"
@@ -373,10 +388,13 @@ def password(_):
         headers = {"Cookie": p.cookie}
         p.csrf = p.call("GET", "session", headers=headers)[1]["csrf"]
         assert p.call("GET", "status", headers=headers)[0] == 200
+        p.ok("POST", "login", {"password": secret})
+        second = {"Cookie": p.cookie}
+        assert p.call("POST", "logout", headers=second)[0] == 403
         assert p.call("POST", "logout", headers=headers)[0] == 200
         assert p.call("GET", "status", headers=headers)[0] == 401
-        p.ok("POST", "login", {"password": secret})
-        assert p.call("POST", "password", {"old": secret, "new": ""}, {"Cookie": p.cookie})[0] == 200
+        p.csrf = p.call("GET", "session", headers=second)[1]["csrf"]
+        assert p.call("POST", "password", {"old": secret, "new": ""}, second)[0] == 200
         assert p.call("GET", "status")[0] == 200
     finally:
         p.kill()
@@ -455,7 +473,8 @@ def switch(p):
     assert p.call("POST", "edit/entries", {"name": "x", "kind": "task", "path": script, "requires": i})[0] == 400
 
 
-SCENARIOS = [start_stop, detached, restart, crash, panel_crash, group, shared_port, by_hand, foreign, tasks, security, editing, switch, arguments, password]
+SCENARIOS = [start_stop, task_children, detached, restart, crash, panel_crash, group, shared_port,
+             by_hand, foreign, tasks, security, editing, switch, arguments, password]
 
 
 def main():

@@ -32,7 +32,7 @@ def enable():
     else:
         LINK.parent.mkdir(parents=True, exist_ok=True)
         LINK.write_text(f'[Desktop Entry]\nType=Application\nName=Bashpanel\nPath={ROOT}\n'
-                        f'Exec="{sys.executable}" -m panel tray\nIcon={ROOT}/docs/icon.png\n', encoding="utf-8")
+                        f'Exec="{sys.executable}" -m panel tray\nIcon={ROOT}/panel/static/icon.png\n', encoding="utf-8")
 
 
 def disable():
