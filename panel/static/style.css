@@ -17,7 +17,8 @@ body { margin: auto; max-width: 1030px; padding: 26px clamp(14px, 4vw, 42px) 60p
 header, h1, nav, .tools, .buttons, .name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 header { justify-content: space-between; gap: 18px; }
 h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.5px; gap: 10px; }
-h1 img { border-radius: 6px; }
+h1 b { background: light-dark(#4845cc, #aaaaff); color: light-dark(#fff, #171631);
+  padding: 8px; border-radius: 11px; font: bold 18px var(--mono); letter-spacing: -.6px; }
 h1 span, .meta, #count, .state { color: var(--soft); font-size: 12px; font-weight: 400; letter-spacing: 0; }
 h1 span, .row .meta { font-family: var(--mono); }
 h2 { font-size: 15px; font-weight: 600; margin: 25px 0 7px; }
