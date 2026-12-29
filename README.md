@@ -14,7 +14,7 @@ You'll need Python 3.12 or newer. Download the ZIP from **Code → Download ZIP*
 
 Double-click **install.cmd**. It creates a virtual environment in the project folder, installs the dependencies, adds **Bashpanel Desktop** to the Start menu and opens the window.
 
-Next time, use the Start menu or **start.cmd**. Closing the window keeps the server running. Double-click the green `>_` in the notification area to reopen it, or right-click it to quit the server. If the desktop window won't open, check that the [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) is installed.
+Next time, use the Start menu or **start.cmd**. Closing the window keeps the server running. Double-click the lavender `>_` in the notification area to reopen it, or right-click it to quit the server. If the desktop window won't open, check that the [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) is installed.
 
 For a browser-only setup, run `install.cmd --no-launch` and then `.venv\Scripts\python.exe -m panel`.
 
